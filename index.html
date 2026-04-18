@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Handover App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    :root {
+      --primary: linear-gradient(135deg, #4f46e5, #7c3aed);
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; font-family: "Segoe UI", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    main {
+      max-width: 900px;
+      margin: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      margin-top: 6px;
+    }
+
+    button {
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button.secondary {
+      background: #e5e7eb;
+      color: #111;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    small { margin-left: 6px; }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <strong>Handover App</strong>
+  <button onclick="openConfigModal()">⚙ Configurar URLs</button>
+</header>
+
+<main>
+
+  <!-- 1. Template e Fonts -->
+  <div class="card">
+    <div class="section-title">
+      <div class="badge">1</div>
+      <h3>Template e Documentos Fonte</h3>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label>Upload Template PPTX</label>
+        <input type="file" />
+        <small>Placeholders detectados: <b>dinâmico via Flow</b></small>
+      </div>
+
+      <div>
+        <label>Upload Documentos Fonte</label>
+        <input type="file" multiple />
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Placeholders -->
+  <div class="card">
+    <div class="section-title">
+      <div class="badge">2</div>
+      <h3>Mapeamento de Placeholders</h3>
+    </div>
+
+    <div>
+      <label>{{project_name}}</label>
+      <input />
+
+      <label>{{client_name}}</label>
+      <input />
+    </div>
+
+    <button onclick="alert('Chamará fn_AIFillPlaceholders')">
+      Preencher com IA
+    </button>
+  </div>
+
+  <!-- 3. Gerar -->
+  <div class="card">
+    <div class="section-title">
+      <div class="badge">3</div>
+      <h3>Gerar Documento</h3>
+    </div>
+
+    <input placeholder="Handover_Projeto_X" />
+    <button onclick="alert('Chamará fn_GeneratePptx')">
+      Gerar PPTX
+    </button>
+  </div>
+
+</main>
+
+<footer>
+  © Handover App – Power Automate Ready
+</footer>
+
+<!-- MODAL CONFIGURAÇÃO -->
+<div id="configModal" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.5);
+  align-items:center;
+  justify-content:center;
+">
+
+  <div style="
+    background:#fff;
+    padding:20px;
+    border-radius:12px;
+    width:100%;
+    max-width:520px;
+  ">
+    <h3>Configurar URLs do Power Automate</h3>
+
+    <label>
+      fn_ExtractPlaceholders
+      <small id="status_extractPlaceholders"></small>
+    </label>
+    <input id="url_extractPlaceholders" />
+    <button onclick="testFlow('extractPlaceholders')">Testar</button>
+
+    <label>
+      fn_ExtractTextFromDocs
+      <small id="status_extractText"></small>
+    </label>
+    <input id="url_extractText" />
+    <button onclick="testFlow('extractText')">Testar</button>
+
+    <label>
+      fn_AIFillPlaceholders
+      <small id="status_aiFill"></small>
+    </label>
+    <input id="url_aiFill" />
+    <button onclick="testFlow('aiFill')">Testar</button>
+
+    <label>
+      fn_GeneratePptx
+      <small id="status_generatePptx"></small>
+    </label>
+    <input id="url_generatePptx" />
+    <button onclick="testFlow('generatePptx')">Testar</button>
+
+    <div style="display:flex; gap:10px; margin-top:16px;">
+      <button onclick="saveUrls()">Salvar</button>
+      <button class="secondary" onclick="closeConfigModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const FLOW_URLS = JSON.parse(
+  localStorage.getItem("handover_flow_urls") || "{}"
+);
+
+function openConfigModal() {
+  document.getElementById("configModal").style.display = "flex";
+  document.getElementById("url_extractPlaceholders").value = FLOW_URLS.extractPlaceholders || "";
+  document.getElementById("url_extractText").value = FLOW_URLS.extractText || "";
+  document.getElementById("url_aiFill").value = FLOW_URLS.aiFill || "";
+  document.getElementById("url_generatePptx").value = FLOW_URLS.generatePptx || "";
+}
+
+function closeConfigModal() {
+  document.getElementById("configModal").style.display = "none";
+}
+
+function saveUrls() {
+  FLOW_URLS.extractPlaceholders = document.getElementById("url_extractPlaceholders").value;
+  FLOW_URLS.extractText = document.getElementById("url_extractText").value;
+  FLOW_URLS.aiFill = document.getElementById("url_aiFill").value;
+  FLOW_URLS.generatePptx = document.getElementById("url_generatePptx").value;
+
+  localStorage.setItem(
+    "handover_flow_urls",
+    JSON.stringify(FLOW_URLS)
+  );
+
+  alert("URLs salvas com sucesso!");
+  closeConfigModal();
+}
+
+async function testFlow(key) {
+  const status = document.getElementById("status_" + key);
+  const url = FLOW_URLS[key];
+
+  if (!url) {
+    status.textContent = " ❌ URL vazia";
+    status.style.color = "red";
+    return;
+  }
+
+  status.textContent = " ⏳";
+  status.style.color = "#555";
+
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ test: true })
+    });
+
+    if (res.ok) {
+      status.textContent = " ✅ Conectado";
+      status.style.color = "green";
+    } else {
+      status.textContent = " ❌ Erro";
+      status.style.color = "red";
+    }
+  } catch {
+    status.textContent = " ❌ Falha";
+    status.style.color = "red";
+  }
+}
+</script>
+
+</body>
+</html>
+``
